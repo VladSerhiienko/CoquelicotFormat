@@ -13,6 +13,12 @@ class CoquelicotFormat(ConanFile):
 
     def layout(self):
         self.folders.source = "."
+        # Write conan's generated files (the aggregated conan*.sh env scripts, etc.)
+        # into build/ instead of the source root. When this package is consumed as a
+        # conan editable, conan regenerates those env files in the package's generators
+        # folder on every consumer install/build; defaulting that to "." dirtied the
+        # repo after every build. build/ is gitignored.
+        self.folders.generators = "build"
         self.cpp.source.includedirs = ["include"]
         self.cpp.source.libdirs = []
         self.cpp.source.bindirs = []
