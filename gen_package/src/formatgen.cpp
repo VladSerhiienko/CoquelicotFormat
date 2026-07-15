@@ -284,6 +284,9 @@ int main(int argc, char const *argv[]) {
 			sprintf(headerBuffer, splitguard, "CQ_FORMAT_APIS_H_", "CQ_FORMAT_APIS_H_");
 			VFile_Write(file, headerBuffer, strlen(headerBuffer));
 			VFile_Write(file, multiheader2, strlen(multiheader2));
+			// The API converters (and the C++ mirrors) use CQ_FORMAT_CALL/CQ_FORMAT_NODISCARD, so
+			// this header must be self-contained like query/decode/encode.
+			VFile_Write(file, header2, strlen(header2));
 
 			GenAPIsEnums(file);
 			VFile_Write(file, suffix2, strlen(suffix2));

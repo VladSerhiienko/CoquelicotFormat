@@ -810,6 +810,22 @@ void IncludeFetchHelpers(VFile_Handle file) {
 	VFile_Write(file, start + 1, end - start - 1);
 }
 
+void GenCppDecodeWrappers(VFile_Handle file) {
+	// Thin coquelicot::fmt mirrors delegating to the C implementations (see GenCppQueryWrappers).
+	char const wrappers[] =
+		"#ifdef __cplusplus\n"
+		"namespace coquelicot::fmt {\n"
+		"CQ_FORMAT_CALL float lookupSRGB(uint8_t const lookup) { return CqFormat_LookupSRGB(lookup); }\n"
+		"CQ_FORMAT_CALL bool canDecodeLogicalPixelsF(Format const fmt) { return CqFormat_CanDecodeLogicalPixelsF(to_c_type(fmt)); }\n"
+		"CQ_FORMAT_CALL bool canDecodeLogicalPixelsD(Format const fmt) { return CqFormat_CanDecodeLogicalPixelsD(to_c_type(fmt)); }\n"
+		"CQ_FORMAT_CALL bool decodeLogicalPixelsF(Format const fmt, CqFormat_DecodeInput * in, uint32_t const width, float* out) { return CqFormat_DecodeLogicalPixelsF(to_c_type(fmt), in, width, out); }\n"
+		"CQ_FORMAT_CALL bool decodeLogicalPixelsD(Format const fmt, CqFormat_DecodeInput * in, uint32_t const width, double* out) { return CqFormat_DecodeLogicalPixelsD(to_c_type(fmt), in, width, out); }\n"
+		"}\n"
+		"#endif\n"
+		"\n";
+	VFile_Write(file, wrappers, strlen(wrappers));
+}
+
 void GenDecode(VFile_Handle file) {
 	IncludeFetchHelpers(file);
 	GetSRGBTableFuncton(file);
@@ -817,5 +833,6 @@ void GenDecode(VFile_Handle file) {
 	GenDecodeLogicalPixelsF(file);
 	GenCanDecodeLogicalPixelsD(file);
 	GenDecodeLogicalPixelsD(file);
+	GenCppDecodeWrappers(file);
 
 }

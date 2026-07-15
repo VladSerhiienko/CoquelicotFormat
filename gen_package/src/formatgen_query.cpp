@@ -1629,6 +1629,28 @@ void IncludeQueryHelpers(VFile_Handle file) {
 #define GEN_DBLPERCHAN_FUNC(f, d, t) GenDoublePerChanFunc(f, #t, d, &t)
 #define GEN_DBLPERCHAN_FUNC2(f, d, t) GenDoublePerChanFunc2(f, #t, d, &t)
 
+
+// Thin coquelicot::fmt mirrors for the query functions that have no generated switch-based C++
+// twin (name/code/lookup/derived helpers). Delegation through to_c_type keeps them in lockstep
+// with the C implementations at zero header cost.
+void GenCppQueryWrappers(VFile_Handle file) {
+	char const wrappers[] =
+		"namespace coquelicot::fmt {\n"
+		"CQ_FORMAT_CALL uint64_t getCode(Format const fmt) { return CqFormat_Code(to_c_type(fmt)); }\n"
+		"CQ_FORMAT_CALL char const * getName(Format const fmt) { return CqFormat_Name(to_c_type(fmt)); }\n"
+		"CQ_FORMAT_NODISCARD static inline Format fromName(char const* name) { return from_c_type(CqFormat_FromName(name)); }\n"
+		"CQ_FORMAT_CALL uint32_t getPixelCountOfBlock(Format const fmt) { return CqFormat_PixelCountOfBlock(to_c_type(fmt)); }\n"
+		"CQ_FORMAT_CALL uint32_t getByteSizeOfBlock(Format const fmt) { return CqFormat_ByteSizeOfBlock(to_c_type(fmt)); }\n"
+		"CQ_FORMAT_CALL PhysicalChannel logicalChannelToPhysical(Format const fmt, LogicalChannel const channel) { return static_cast<PhysicalChannel>(CqFormat_LogicalChannelToPhysical(to_c_type(fmt), to_c_type(channel))); }\n"
+		"CQ_FORMAT_CALL LogicalChannel physicalChannelToLogical(Format const fmt, PhysicalChannel const channel) { return from_c_type(CqFormat_PhysicalChannelToLogical(to_c_type(fmt), static_cast<int8_t>(channel))); }\n"
+		"CQ_FORMAT_CALL uint32_t getChannelBitWidth(Format const fmt, LogicalChannel const channel) { return CqFormat_ChannelBitWidth(to_c_type(fmt), to_c_type(channel)); }\n"
+		"CQ_FORMAT_CALL double getMin(Format const fmt, LogicalChannel const channel) { return CqFormat_Min(to_c_type(fmt), to_c_type(channel)); }\n"
+		"CQ_FORMAT_CALL double getMax(Format const fmt, LogicalChannel const channel) { return CqFormat_Max(to_c_type(fmt), to_c_type(channel)); }\n"
+		"}\n"
+		"\n";
+	VFile_Write(file, wrappers, strlen(wrappers));
+}
+
 void GenQuerys(VFile_Handle file) {
     char const cppstart[] = "#ifdef __cplusplus\n";
     char const cppend[] = "#endif\n\n";
@@ -1685,6 +1707,8 @@ void GenQuerys(VFile_Handle file) {
 	GEN_U32PERCHAN_FUNC2(file, 8, ChannelBitWidth);
 	GEN_DBLPERCHAN_FUNC2(file, 0.0, Min);
 	GEN_DBLPERCHAN_FUNC2(file, 1.0, Max);
+
+	GenCppQueryWrappers(file);
 
 	VFile_Write(file, cppend, strlen(cppend));
 }

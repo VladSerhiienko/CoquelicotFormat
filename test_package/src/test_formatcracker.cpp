@@ -1,5 +1,8 @@
 #include "coquelicot/coquelicot_format_base.h"
 #include "coquelicot/coquelicot_format_query.h"
+#include "coquelicot/coquelicot_format_decode.h"
+#include "coquelicot/coquelicot_format_encode.h"
+#include "coquelicot/coquelicot_format_apis.h"
 #include "utils.h"
 
 #include <catch2/catch_test_macros.hpp>
@@ -202,5 +205,54 @@ TEST_CASE("Format Cracker Max (C)", "[Image]") {
 
 	REQUIRE(CqFormat_Max(CqFormat_B8G8R8X8_UNORM, CqFormat_LC_Red) == Approx(1.0));
 	REQUIRE(CqFormat_Max(CqFormat_B8G8R8A8_SNORM, CqFormat_LC_Red) == Approx(1.0));
+}
+
+// Every coquelicot::fmt thin wrapper must agree with its C twin for every format — this pins the
+// Format <-> CqFormat value parity and the delegation itself (query/decode/encode/apis groups).
+TEST_CASE("Cpp thin wrappers mirror the C API", "[Image]") {
+	namespace fmtns = coquelicot::fmt;
+	for (uint32_t i = 0; i < CqFormat_Count; ++i) {
+		CqFormat const cfmt = (CqFormat) i;
+		fmtns::Format const fmt = fmtns::from_c_type(cfmt);
+		CHECK(fmtns::to_c_type(fmt) == cfmt);
+
+		CHECK(fmtns::getCode(fmt) == CqFormat_Code(cfmt));
+		CHECK(strcmp(fmtns::getName(fmt), CqFormat_Name(cfmt)) == 0);
+		CHECK(fmtns::fromName(CqFormat_Name(cfmt)) == fmt);
+		CHECK(fmtns::getPixelCountOfBlock(fmt) == CqFormat_PixelCountOfBlock(cfmt));
+		CHECK(fmtns::getByteSizeOfBlock(fmt) == CqFormat_ByteSizeOfBlock(cfmt));
+		CHECK(fmtns::getByteSizeOfBlock(fmt) == CqFormat_BitSizeOfBlock(cfmt) / 8);
+
+		for (int c = 0; c < 4; ++c) {
+			CqFormat_LogicalChannel const lc = (CqFormat_LogicalChannel) c;
+			fmtns::LogicalChannel const lcpp = fmtns::from_c_type(lc);
+			CHECK((int8_t) fmtns::logicalChannelToPhysical(fmt, lcpp) == CqFormat_LogicalChannelToPhysical(cfmt, lc));
+			CHECK(fmtns::getChannelBitWidth(fmt, lcpp) == CqFormat_ChannelBitWidth(cfmt, lc));
+			CHECK(fmtns::getMin(fmt, lcpp) == CqFormat_Min(cfmt, lc));
+			CHECK(fmtns::getMax(fmt, lcpp) == CqFormat_Max(cfmt, lc));
+
+			fmtns::PhysicalChannel const pcpp = (fmtns::PhysicalChannel) c;
+			CHECK((int) fmtns::physicalChannelToLogical(fmt, pcpp) ==
+			      (int) CqFormat_PhysicalChannelToLogical(cfmt, (int8_t) c));
+		}
+
+		CHECK(fmtns::canDecodeLogicalPixelsF(fmt) == CqFormat_CanDecodeLogicalPixelsF(cfmt));
+		CHECK(fmtns::canDecodeLogicalPixelsD(fmt) == CqFormat_CanDecodeLogicalPixelsD(cfmt));
+		CHECK(fmtns::canEncodeLogicalPixelsF(fmt) == CqFormat_CanEncodeLogicalPixelsF(cfmt));
+		CHECK(fmtns::canEncodeLogicalPixelsD(fmt) == CqFormat_CanEncodeLogicalPixelsD(cfmt));
+
+		CHECK(fmtns::toVkFormat(fmt) == CqFormat_ToVkFormat(cfmt));
+		CHECK(fmtns::fromVkFormat(CqFormat_ToVkFormat(cfmt)) == fmtns::from_c_type(CqFormat_FromVkFormat(CqFormat_ToVkFormat(cfmt))));
+		CHECK(fmtns::toDXGIFormat(fmt) == CqFormat_ToDXGI_FORMAT(cfmt));
+		CHECK(fmtns::toMTLPixelFormat(fmt) == CqFormat_ToMTLPixelFormat(cfmt));
+	}
+
+	CHECK(fmtns::lookupSRGB(128) == CqFormat_LookupSRGB(128));
+	CHECK(fmtns::dxgiFormatToTypeless(CQ_DXGI_FORMAT_R8G8B8A8_UNORM) ==
+	      CqFormat_DXGI_FORMATToTypeless(CQ_DXGI_FORMAT_R8G8B8A8_UNORM));
+	CHECK(fmtns::isMTLPixelFormatOnMac(fmtns::toMTLPixelFormat(fmtns::Format::R8G8B8A8_UNORM)) ==
+	      CqFormat_MTLPixelFormatOnMac(CqFormat_ToMTLPixelFormat(CqFormat_R8G8B8A8_UNORM)));
+	CHECK(fmtns::isMTLPixelFormatOnIOs(fmtns::toMTLPixelFormat(fmtns::Format::R8G8B8A8_UNORM)) ==
+	      CqFormat_MTLPixelFormatOnIOs(CqFormat_ToMTLPixelFormat(CqFormat_R8G8B8A8_UNORM)));
 
 }

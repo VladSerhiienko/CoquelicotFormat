@@ -1841,6 +1841,26 @@ CQ_FORMAT_CALL bool CqFormat_MTLPixelFormatOnIOs(CqFormat_MTLPixelFormat fmt) {
 	VFile_Write(file, otherEnumsMtl3, strlen(otherEnumsMtl3));
 	VFile_Write(file, otherEnumsMtl4, strlen(otherEnumsMtl4));
 
+	// Thin coquelicot::fmt mirrors delegating to the C converters (see GenCppQueryWrappers). The
+	// VK/DXGI converters are plain inline in C (their switches are not constexpr-friendly on all
+	// toolchains), the MTL ones are CQ_FORMAT_CALL — the wrappers match each.
+	char const cppWrappers[] =
+		"#ifdef __cplusplus\n"
+		"namespace coquelicot::fmt {\n"
+		"CQ_FORMAT_NODISCARD static inline Format fromVkFormat(CqFormat_VkFormat const fmt) { return from_c_type(CqFormat_FromVkFormat(fmt)); }\n"
+		"CQ_FORMAT_NODISCARD static inline CqFormat_VkFormat toVkFormat(Format const fmt) { return CqFormat_ToVkFormat(to_c_type(fmt)); }\n"
+		"CQ_FORMAT_NODISCARD static inline Format fromDXGIFormat(CqFormat_DXGI_FORMAT const fmt) { return from_c_type(CqFormat_FromDXGI_FORMAT(fmt)); }\n"
+		"CQ_FORMAT_NODISCARD static inline CqFormat_DXGI_FORMAT toDXGIFormat(Format const fmt) { return CqFormat_ToDXGI_FORMAT(to_c_type(fmt)); }\n"
+		"CQ_FORMAT_NODISCARD static inline CqFormat_DXGI_FORMAT dxgiFormatToTypeless(CqFormat_DXGI_FORMAT const fmt) { return CqFormat_DXGI_FORMATToTypeless(fmt); }\n"
+		"CQ_FORMAT_CALL CqFormat_MTLPixelFormat toMTLPixelFormat(Format const fmt) { return CqFormat_ToMTLPixelFormat(to_c_type(fmt)); }\n"
+		"CQ_FORMAT_CALL Format fromMTLPixelFormat(CqFormat_MTLPixelFormat const fmt) { return from_c_type(CqFormat_FromMTLPixelFormat(fmt)); }\n"
+		"CQ_FORMAT_CALL bool isMTLPixelFormatOnMac(CqFormat_MTLPixelFormat const fmt) { return CqFormat_MTLPixelFormatOnMac(fmt); }\n"
+		"CQ_FORMAT_CALL bool isMTLPixelFormatOnIOs(CqFormat_MTLPixelFormat const fmt) { return CqFormat_MTLPixelFormatOnIOs(fmt); }\n"
+		"}\n"
+		"#endif\n"
+		"\n";
+	VFile_Write(file, cppWrappers, strlen(cppWrappers));
+
 }
 
 
