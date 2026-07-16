@@ -1910,10 +1910,10 @@ CQ_FORMAT_CALL bool CqFormat_EncodeLogicalPixelsD(CqFormat const fmt, double con
 
 #ifdef __cplusplus
 namespace coquelicot::fmt {
-CQ_FORMAT_CALL bool canEncodeLogicalPixelsF(Format const fmt) { return CqFormat_CanEncodeLogicalPixelsF(to_c_type(fmt)); }
-CQ_FORMAT_CALL bool canEncodeLogicalPixelsD(Format const fmt) { return CqFormat_CanEncodeLogicalPixelsD(to_c_type(fmt)); }
-CQ_FORMAT_CALL bool encodeLogicalPixelsF(Format const fmt, float const * in, uint32_t const width, CqFormat_EncodeOutput * out) { return CqFormat_EncodeLogicalPixelsF(to_c_type(fmt), in, width, out); }
-CQ_FORMAT_CALL bool encodeLogicalPixelsD(Format const fmt, double const * in, uint32_t const width, CqFormat_EncodeOutput * out) { return CqFormat_EncodeLogicalPixelsD(to_c_type(fmt), in, width, out); }
+CQ_FORMAT_CALL bool can_encode_logical_pixels_f(Format const fmt) { return CqFormat_CanEncodeLogicalPixelsF(to_c_type(fmt)); }
+CQ_FORMAT_CALL bool can_encode_logical_pixels_d(Format const fmt) { return CqFormat_CanEncodeLogicalPixelsD(to_c_type(fmt)); }
+CQ_FORMAT_CALL bool encode_logical_pixels_f(Format const fmt, float const * in, uint32_t const width, CqFormat_EncodeOutput * out) { return CqFormat_EncodeLogicalPixelsF(to_c_type(fmt), in, width, out); }
+CQ_FORMAT_CALL bool encode_logical_pixels_d(Format const fmt, double const * in, uint32_t const width, CqFormat_EncodeOutput * out) { return CqFormat_EncodeLogicalPixelsD(to_c_type(fmt), in, width, out); }
 }
 #endif
 

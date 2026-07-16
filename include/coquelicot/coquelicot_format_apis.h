@@ -1839,15 +1839,15 @@ CQ_FORMAT_CALL bool CqFormat_MTLPixelFormatOnIOs(CqFormat_MTLPixelFormat fmt) {
 }
 	#ifdef __cplusplus
 namespace coquelicot::fmt {
-CQ_FORMAT_NODISCARD static inline Format fromVkFormat(CqFormat_VkFormat const fmt) { return from_c_type(CqFormat_FromVkFormat(fmt)); }
-CQ_FORMAT_NODISCARD static inline CqFormat_VkFormat toVkFormat(Format const fmt) { return CqFormat_ToVkFormat(to_c_type(fmt)); }
-CQ_FORMAT_NODISCARD static inline Format fromDXGIFormat(CqFormat_DXGI_FORMAT const fmt) { return from_c_type(CqFormat_FromDXGI_FORMAT(fmt)); }
-CQ_FORMAT_NODISCARD static inline CqFormat_DXGI_FORMAT toDXGIFormat(Format const fmt) { return CqFormat_ToDXGI_FORMAT(to_c_type(fmt)); }
-CQ_FORMAT_NODISCARD static inline CqFormat_DXGI_FORMAT dxgiFormatToTypeless(CqFormat_DXGI_FORMAT const fmt) { return CqFormat_DXGI_FORMATToTypeless(fmt); }
-CQ_FORMAT_CALL CqFormat_MTLPixelFormat toMTLPixelFormat(Format const fmt) { return CqFormat_ToMTLPixelFormat(to_c_type(fmt)); }
-CQ_FORMAT_CALL Format fromMTLPixelFormat(CqFormat_MTLPixelFormat const fmt) { return from_c_type(CqFormat_FromMTLPixelFormat(fmt)); }
-CQ_FORMAT_CALL bool isMTLPixelFormatOnMac(CqFormat_MTLPixelFormat const fmt) { return CqFormat_MTLPixelFormatOnMac(fmt); }
-CQ_FORMAT_CALL bool isMTLPixelFormatOnIOs(CqFormat_MTLPixelFormat const fmt) { return CqFormat_MTLPixelFormatOnIOs(fmt); }
+CQ_FORMAT_NODISCARD static inline Format from_vk_format(CqFormat_VkFormat const fmt) { return from_c_type(CqFormat_FromVkFormat(fmt)); }
+CQ_FORMAT_NODISCARD static inline CqFormat_VkFormat to_vk_format(Format const fmt) { return CqFormat_ToVkFormat(to_c_type(fmt)); }
+CQ_FORMAT_NODISCARD static inline Format from_dxgi_format(CqFormat_DXGI_FORMAT const fmt) { return from_c_type(CqFormat_FromDXGI_FORMAT(fmt)); }
+CQ_FORMAT_NODISCARD static inline CqFormat_DXGI_FORMAT to_dxgi_format(Format const fmt) { return CqFormat_ToDXGI_FORMAT(to_c_type(fmt)); }
+CQ_FORMAT_NODISCARD static inline CqFormat_DXGI_FORMAT dxgi_format_to_typeless(CqFormat_DXGI_FORMAT const fmt) { return CqFormat_DXGI_FORMATToTypeless(fmt); }
+CQ_FORMAT_CALL CqFormat_MTLPixelFormat to_mtl_pixel_format(Format const fmt) { return CqFormat_ToMTLPixelFormat(to_c_type(fmt)); }
+CQ_FORMAT_CALL Format from_mtl_pixel_format(CqFormat_MTLPixelFormat const fmt) { return from_c_type(CqFormat_FromMTLPixelFormat(fmt)); }
+CQ_FORMAT_CALL bool is_mtl_pixel_format_on_mac(CqFormat_MTLPixelFormat const fmt) { return CqFormat_MTLPixelFormatOnMac(fmt); }
+CQ_FORMAT_CALL bool is_mtl_pixel_format_on_ios(CqFormat_MTLPixelFormat const fmt) { return CqFormat_MTLPixelFormatOnIOs(fmt); }
 }
 #endif
 

@@ -20,8 +20,8 @@ TEST_CASE("Format Cracker IsDepthOnly (C/Cpp)", "[Image]") {
         shouldBe |= strstr(name, "D32") != nullptr;
         shouldBe &= (strstr(name, "S8") == nullptr);
 
-        if (coquelicot::fmt::isDepthOnly(fmt) != shouldBe) { LOGERROR("CqFormat_IsDepthOnly failed %s", name); }
-        CHECK(coquelicot::fmt::isDepthOnly(fmt) == shouldBe);
+        if (coquelicot::fmt::is_depth_only(fmt) != shouldBe) { LOGERROR("CqFormat_IsDepthOnly failed %s", name); }
+        CHECK(coquelicot::fmt::is_depth_only(fmt) == shouldBe);
     }
 }
 
@@ -216,43 +216,43 @@ TEST_CASE("Cpp thin wrappers mirror the C API", "[Image]") {
 		fmtns::Format const fmt = fmtns::from_c_type(cfmt);
 		CHECK(fmtns::to_c_type(fmt) == cfmt);
 
-		CHECK(fmtns::getCode(fmt) == CqFormat_Code(cfmt));
-		CHECK(strcmp(fmtns::getName(fmt), CqFormat_Name(cfmt)) == 0);
-		CHECK(fmtns::fromName(CqFormat_Name(cfmt)) == fmt);
-		CHECK(fmtns::getPixelCountOfBlock(fmt) == CqFormat_PixelCountOfBlock(cfmt));
-		CHECK(fmtns::getByteSizeOfBlock(fmt) == CqFormat_ByteSizeOfBlock(cfmt));
-		CHECK(fmtns::getByteSizeOfBlock(fmt) == CqFormat_BitSizeOfBlock(cfmt) / 8);
+		CHECK(fmtns::get_code(fmt) == CqFormat_Code(cfmt));
+		CHECK(strcmp(fmtns::get_name(fmt), CqFormat_Name(cfmt)) == 0);
+		CHECK(fmtns::from_name(CqFormat_Name(cfmt)) == fmt);
+		CHECK(fmtns::get_pixel_count_of_block(fmt) == CqFormat_PixelCountOfBlock(cfmt));
+		CHECK(fmtns::get_byte_size_of_block(fmt) == CqFormat_ByteSizeOfBlock(cfmt));
+		CHECK(fmtns::get_byte_size_of_block(fmt) == CqFormat_BitSizeOfBlock(cfmt) / 8);
 
 		for (int c = 0; c < 4; ++c) {
 			CqFormat_LogicalChannel const lc = (CqFormat_LogicalChannel) c;
 			fmtns::LogicalChannel const lcpp = fmtns::from_c_type(lc);
-			CHECK((int8_t) fmtns::logicalChannelToPhysical(fmt, lcpp) == CqFormat_LogicalChannelToPhysical(cfmt, lc));
-			CHECK(fmtns::getChannelBitWidth(fmt, lcpp) == CqFormat_ChannelBitWidth(cfmt, lc));
-			CHECK(fmtns::getMin(fmt, lcpp) == CqFormat_Min(cfmt, lc));
-			CHECK(fmtns::getMax(fmt, lcpp) == CqFormat_Max(cfmt, lc));
+			CHECK((int8_t) fmtns::logical_channel_to_physical(fmt, lcpp) == CqFormat_LogicalChannelToPhysical(cfmt, lc));
+			CHECK(fmtns::get_channel_bit_width(fmt, lcpp) == CqFormat_ChannelBitWidth(cfmt, lc));
+			CHECK(fmtns::get_min(fmt, lcpp) == CqFormat_Min(cfmt, lc));
+			CHECK(fmtns::get_max(fmt, lcpp) == CqFormat_Max(cfmt, lc));
 
 			fmtns::PhysicalChannel const pcpp = (fmtns::PhysicalChannel) c;
-			CHECK((int) fmtns::physicalChannelToLogical(fmt, pcpp) ==
+			CHECK((int) fmtns::physical_channel_to_logical(fmt, pcpp) ==
 			      (int) CqFormat_PhysicalChannelToLogical(cfmt, (int8_t) c));
 		}
 
-		CHECK(fmtns::canDecodeLogicalPixelsF(fmt) == CqFormat_CanDecodeLogicalPixelsF(cfmt));
-		CHECK(fmtns::canDecodeLogicalPixelsD(fmt) == CqFormat_CanDecodeLogicalPixelsD(cfmt));
-		CHECK(fmtns::canEncodeLogicalPixelsF(fmt) == CqFormat_CanEncodeLogicalPixelsF(cfmt));
-		CHECK(fmtns::canEncodeLogicalPixelsD(fmt) == CqFormat_CanEncodeLogicalPixelsD(cfmt));
+		CHECK(fmtns::can_decode_logical_pixels_f(fmt) == CqFormat_CanDecodeLogicalPixelsF(cfmt));
+		CHECK(fmtns::can_decode_logical_pixels_d(fmt) == CqFormat_CanDecodeLogicalPixelsD(cfmt));
+		CHECK(fmtns::can_encode_logical_pixels_f(fmt) == CqFormat_CanEncodeLogicalPixelsF(cfmt));
+		CHECK(fmtns::can_encode_logical_pixels_d(fmt) == CqFormat_CanEncodeLogicalPixelsD(cfmt));
 
-		CHECK(fmtns::toVkFormat(fmt) == CqFormat_ToVkFormat(cfmt));
-		CHECK(fmtns::fromVkFormat(CqFormat_ToVkFormat(cfmt)) == fmtns::from_c_type(CqFormat_FromVkFormat(CqFormat_ToVkFormat(cfmt))));
-		CHECK(fmtns::toDXGIFormat(fmt) == CqFormat_ToDXGI_FORMAT(cfmt));
-		CHECK(fmtns::toMTLPixelFormat(fmt) == CqFormat_ToMTLPixelFormat(cfmt));
+		CHECK(fmtns::to_vk_format(fmt) == CqFormat_ToVkFormat(cfmt));
+		CHECK(fmtns::from_vk_format(CqFormat_ToVkFormat(cfmt)) == fmtns::from_c_type(CqFormat_FromVkFormat(CqFormat_ToVkFormat(cfmt))));
+		CHECK(fmtns::to_dxgi_format(fmt) == CqFormat_ToDXGI_FORMAT(cfmt));
+		CHECK(fmtns::to_mtl_pixel_format(fmt) == CqFormat_ToMTLPixelFormat(cfmt));
 	}
 
-	CHECK(fmtns::lookupSRGB(128) == CqFormat_LookupSRGB(128));
-	CHECK(fmtns::dxgiFormatToTypeless(CQ_DXGI_FORMAT_R8G8B8A8_UNORM) ==
+	CHECK(fmtns::lookup_srgb(128) == CqFormat_LookupSRGB(128));
+	CHECK(fmtns::dxgi_format_to_typeless(CQ_DXGI_FORMAT_R8G8B8A8_UNORM) ==
 	      CqFormat_DXGI_FORMATToTypeless(CQ_DXGI_FORMAT_R8G8B8A8_UNORM));
-	CHECK(fmtns::isMTLPixelFormatOnMac(fmtns::toMTLPixelFormat(fmtns::Format::R8G8B8A8_UNORM)) ==
+	CHECK(fmtns::is_mtl_pixel_format_on_mac(fmtns::to_mtl_pixel_format(fmtns::Format::R8G8B8A8_UNORM)) ==
 	      CqFormat_MTLPixelFormatOnMac(CqFormat_ToMTLPixelFormat(CqFormat_R8G8B8A8_UNORM)));
-	CHECK(fmtns::isMTLPixelFormatOnIOs(fmtns::toMTLPixelFormat(fmtns::Format::R8G8B8A8_UNORM)) ==
+	CHECK(fmtns::is_mtl_pixel_format_on_ios(fmtns::to_mtl_pixel_format(fmtns::Format::R8G8B8A8_UNORM)) ==
 	      CqFormat_MTLPixelFormatOnIOs(CqFormat_ToMTLPixelFormat(CqFormat_R8G8B8A8_UNORM)));
 
 }

@@ -1173,6 +1173,27 @@ double Max(char const *name, uint64_t v, uint32_t const chan) {
 	return MaxActual(name, v, chan, false);
 }
 
+// CamelCase (with acronym runs) -> snake_case: IsSRGB -> is_srgb, ChannelBitWidth ->
+// channel_bit_width. The coquelicot::fmt mirrors follow the snake_case C++ API convention of the
+// wider Coquelicot codebase.
+static void ToSnakeCase(char const *in, char *out) {
+	size_t o = 0;
+	size_t n = strlen(in);
+	for (size_t i = 0; i < n; ++i) {
+		char c = in[i];
+		if (c >= 'A' && c <= 'Z') {
+			bool prevLower = i > 0 && (in[i - 1] >= 'a' && in[i - 1] <= 'z');
+			bool prevUpper = i > 0 && (in[i - 1] >= 'A' && in[i - 1] <= 'Z');
+			bool nextLower = i + 1 < n && (in[i + 1] >= 'a' && in[i + 1] <= 'z');
+			if (i > 0 && (prevLower || (prevUpper && nextLower))) { out[o++] = '_'; }
+			out[o++] = (char) (c - 'A' + 'a');
+		} else {
+			out[o++] = c;
+		}
+	}
+	out[o] = 0;
+}
+
 void GenBoolFunc(VFile_Handle file,
 												const char *testname,
 												bool defaultval,
@@ -1196,11 +1217,13 @@ void GenBoolFunc2(VFile_Handle file, const char *testname, bool defaultval, bool
     char buffer[2048];
     char const isPrefixF[] =
         "namespace coquelicot::fmt {\n"
-        "CQ_FORMAT_CALL bool is%s(Format const fmt) {\n\tswitch(fmt) {\n";
+        "CQ_FORMAT_CALL bool %s(Format const fmt) {\n\tswitch(fmt) {\n";
     char const switchPostfixF[] = "\t\tdefault: return %s;\n\t}\n}\n}\n\n";
 
+    char snakeName[512];
+    ToSnakeCase(testname, snakeName);
     char prefix[2048];
-    sprintf(prefix, isPrefixF, testname + 2);
+    sprintf(prefix, isPrefixF, snakeName);
 
 #define CqFormat_START_MACRO \
     {                               \
@@ -1243,11 +1266,13 @@ void GenU32Func2(VFile_Handle file,
     char buffer[2048];
     char const isPrefixF[] =
         "namespace coquelicot::fmt {\n"
-        "CQ_FORMAT_CALL uint32_t get%s(Format const fmt) {\n\tswitch(fmt) {\n";
+        "CQ_FORMAT_CALL uint32_t get_%s(Format const fmt) {\n\tswitch(fmt) {\n";
     char const switchPostfixF[] = "\t\tdefault: return %d;\n\t}\n}\n}\n\n";
 
+    char snakeName[512];
+    ToSnakeCase(testname, snakeName);
     char prefix[2048];
-    sprintf(prefix, isPrefixF, testname);
+    sprintf(prefix, isPrefixF, snakeName);
 
 #define CqFormat_START_MACRO \
     {                               \
@@ -1345,17 +1370,19 @@ void GenU32PerChanFunc2(VFile_Handle file,
 
     char const *const isPrefixF[] = {
         "namespace coquelicot::fmt {\n"
-        "CQ_FORMAT_CALL uint32_t get%sAtPhysical(Format const fmt, PhysicalChannel const channel) {\n"
-        "\tif(isHomogenous(fmt) || channel == PhysicalChannel::_0) {\n\t\tswitch(fmt) {\n",
+        "CQ_FORMAT_CALL uint32_t get_%s_at_physical(Format const fmt, PhysicalChannel const channel) {\n"
+        "\tif(is_homogenous(fmt) || channel == PhysicalChannel::_0) {\n\t\tswitch(fmt) {\n",
         "\telse if(channel == PhysicalChannel::_%d) {\n\t\tswitch(fmt) { \n"};
 
     char const switchPostfixF[] = "\t\t\tdefault: return %d;\n\t\t}\n\t}";
 
+    char snakeName[512];
+    ToSnakeCase(testname, snakeName);
     for (auto i = 0u; i < 4; ++i) {
         char prefix[2048];
 
         if (i == 0)
-            sprintf(prefix, isPrefixF[0], testname);
+            sprintf(prefix, isPrefixF[0], snakeName);
         else
             sprintf(prefix, isPrefixF[1], i);
 
@@ -1566,17 +1593,19 @@ void GenDoublePerChanFunc2(VFile_Handle file,
     char buffer[2048];
     char const *const isPrefixF[] = {
 				"namespace coquelicot::fmt {\n"
-				"CQ_FORMAT_CALL double get%sAtPhysical(Format const fmt, PhysicalChannel const channel) "
+				"CQ_FORMAT_CALL double get_%s_at_physical(Format const fmt, PhysicalChannel const channel) "
         "{\n"
-        "\tif(isHomogenous(fmt) || channel == PhysicalChannel::_0) {\n\t\tswitch(fmt) {\n",
+        "\tif(is_homogenous(fmt) || channel == PhysicalChannel::_0) {\n\t\tswitch(fmt) {\n",
         "\telse if(channel == PhysicalChannel::_%d) {\n\t\tswitch(fmt) { \n"};
     char const switchPostfixF[] = "\t\t\tdefault: return %f;\n\t\t}\n\t}";
 
+    char snakeName[512];
+    ToSnakeCase(testname, snakeName);
     for (auto i = 0u; i < 4; ++i) {
         char prefix[2048];
 
         if (i == 0)
-            sprintf(prefix, isPrefixF[0], testname);
+            sprintf(prefix, isPrefixF[0], snakeName);
         else
             sprintf(prefix, isPrefixF[1], i);
 #define CqFormat_START_MACRO \
@@ -1636,16 +1665,16 @@ void IncludeQueryHelpers(VFile_Handle file) {
 void GenCppQueryWrappers(VFile_Handle file) {
 	char const wrappers[] =
 		"namespace coquelicot::fmt {\n"
-		"CQ_FORMAT_CALL uint64_t getCode(Format const fmt) { return CqFormat_Code(to_c_type(fmt)); }\n"
-		"CQ_FORMAT_CALL char const * getName(Format const fmt) { return CqFormat_Name(to_c_type(fmt)); }\n"
-		"CQ_FORMAT_NODISCARD static inline Format fromName(char const* name) { return from_c_type(CqFormat_FromName(name)); }\n"
-		"CQ_FORMAT_CALL uint32_t getPixelCountOfBlock(Format const fmt) { return CqFormat_PixelCountOfBlock(to_c_type(fmt)); }\n"
-		"CQ_FORMAT_CALL uint32_t getByteSizeOfBlock(Format const fmt) { return CqFormat_ByteSizeOfBlock(to_c_type(fmt)); }\n"
-		"CQ_FORMAT_CALL PhysicalChannel logicalChannelToPhysical(Format const fmt, LogicalChannel const channel) { return static_cast<PhysicalChannel>(CqFormat_LogicalChannelToPhysical(to_c_type(fmt), to_c_type(channel))); }\n"
-		"CQ_FORMAT_CALL LogicalChannel physicalChannelToLogical(Format const fmt, PhysicalChannel const channel) { return from_c_type(CqFormat_PhysicalChannelToLogical(to_c_type(fmt), static_cast<int8_t>(channel))); }\n"
-		"CQ_FORMAT_CALL uint32_t getChannelBitWidth(Format const fmt, LogicalChannel const channel) { return CqFormat_ChannelBitWidth(to_c_type(fmt), to_c_type(channel)); }\n"
-		"CQ_FORMAT_CALL double getMin(Format const fmt, LogicalChannel const channel) { return CqFormat_Min(to_c_type(fmt), to_c_type(channel)); }\n"
-		"CQ_FORMAT_CALL double getMax(Format const fmt, LogicalChannel const channel) { return CqFormat_Max(to_c_type(fmt), to_c_type(channel)); }\n"
+		"CQ_FORMAT_CALL uint64_t get_code(Format const fmt) { return CqFormat_Code(to_c_type(fmt)); }\n"
+		"CQ_FORMAT_CALL char const * get_name(Format const fmt) { return CqFormat_Name(to_c_type(fmt)); }\n"
+		"CQ_FORMAT_NODISCARD static inline Format from_name(char const* name) { return from_c_type(CqFormat_FromName(name)); }\n"
+		"CQ_FORMAT_CALL uint32_t get_pixel_count_of_block(Format const fmt) { return CqFormat_PixelCountOfBlock(to_c_type(fmt)); }\n"
+		"CQ_FORMAT_CALL uint32_t get_byte_size_of_block(Format const fmt) { return CqFormat_ByteSizeOfBlock(to_c_type(fmt)); }\n"
+		"CQ_FORMAT_CALL PhysicalChannel logical_channel_to_physical(Format const fmt, LogicalChannel const channel) { return static_cast<PhysicalChannel>(CqFormat_LogicalChannelToPhysical(to_c_type(fmt), to_c_type(channel))); }\n"
+		"CQ_FORMAT_CALL LogicalChannel physical_channel_to_logical(Format const fmt, PhysicalChannel const channel) { return from_c_type(CqFormat_PhysicalChannelToLogical(to_c_type(fmt), static_cast<int8_t>(channel))); }\n"
+		"CQ_FORMAT_CALL uint32_t get_channel_bit_width(Format const fmt, LogicalChannel const channel) { return CqFormat_ChannelBitWidth(to_c_type(fmt), to_c_type(channel)); }\n"
+		"CQ_FORMAT_CALL double get_min(Format const fmt, LogicalChannel const channel) { return CqFormat_Min(to_c_type(fmt), to_c_type(channel)); }\n"
+		"CQ_FORMAT_CALL double get_max(Format const fmt, LogicalChannel const channel) { return CqFormat_Max(to_c_type(fmt), to_c_type(channel)); }\n"
 		"}\n"
 		"\n";
 	VFile_Write(file, wrappers, strlen(wrappers));

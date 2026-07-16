@@ -815,11 +815,11 @@ void GenCppDecodeWrappers(VFile_Handle file) {
 	char const wrappers[] =
 		"#ifdef __cplusplus\n"
 		"namespace coquelicot::fmt {\n"
-		"CQ_FORMAT_CALL float lookupSRGB(uint8_t const lookup) { return CqFormat_LookupSRGB(lookup); }\n"
-		"CQ_FORMAT_CALL bool canDecodeLogicalPixelsF(Format const fmt) { return CqFormat_CanDecodeLogicalPixelsF(to_c_type(fmt)); }\n"
-		"CQ_FORMAT_CALL bool canDecodeLogicalPixelsD(Format const fmt) { return CqFormat_CanDecodeLogicalPixelsD(to_c_type(fmt)); }\n"
-		"CQ_FORMAT_CALL bool decodeLogicalPixelsF(Format const fmt, CqFormat_DecodeInput * in, uint32_t const width, float* out) { return CqFormat_DecodeLogicalPixelsF(to_c_type(fmt), in, width, out); }\n"
-		"CQ_FORMAT_CALL bool decodeLogicalPixelsD(Format const fmt, CqFormat_DecodeInput * in, uint32_t const width, double* out) { return CqFormat_DecodeLogicalPixelsD(to_c_type(fmt), in, width, out); }\n"
+		"CQ_FORMAT_CALL float lookup_srgb(uint8_t const lookup) { return CqFormat_LookupSRGB(lookup); }\n"
+		"CQ_FORMAT_CALL bool can_decode_logical_pixels_f(Format const fmt) { return CqFormat_CanDecodeLogicalPixelsF(to_c_type(fmt)); }\n"
+		"CQ_FORMAT_CALL bool can_decode_logical_pixels_d(Format const fmt) { return CqFormat_CanDecodeLogicalPixelsD(to_c_type(fmt)); }\n"
+		"CQ_FORMAT_CALL bool decode_logical_pixels_f(Format const fmt, CqFormat_DecodeInput * in, uint32_t const width, float* out) { return CqFormat_DecodeLogicalPixelsF(to_c_type(fmt), in, width, out); }\n"
+		"CQ_FORMAT_CALL bool decode_logical_pixels_d(Format const fmt, CqFormat_DecodeInput * in, uint32_t const width, double* out) { return CqFormat_DecodeLogicalPixelsD(to_c_type(fmt), in, width, out); }\n"
 		"}\n"
 		"#endif\n"
 		"\n";
