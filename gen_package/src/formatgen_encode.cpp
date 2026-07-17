@@ -395,6 +395,21 @@ void IncludeEncodeHelpers(VFile_Handle file) {
 	VFile_Write(file, start + 1, end - start - 1);
 }
 
+void GenCppEncodeWrappers(VFile_Handle file) {
+	// Thin coquelicot::fmt mirrors delegating to the C implementations (see GenCppQueryWrappers).
+	char const wrappers[] =
+		"#ifdef __cplusplus\n"
+		"namespace coquelicot::fmt {\n"
+		"CQ_FORMAT_CALL bool can_encode_logical_pixels_f(Format const fmt) { return CqFormat_CanEncodeLogicalPixelsF(to_c_type(fmt)); }\n"
+		"CQ_FORMAT_CALL bool can_encode_logical_pixels_d(Format const fmt) { return CqFormat_CanEncodeLogicalPixelsD(to_c_type(fmt)); }\n"
+		"CQ_FORMAT_CALL bool encode_logical_pixels_f(Format const fmt, float const * in, uint32_t const width, CqFormat_EncodeOutput * out) { return CqFormat_EncodeLogicalPixelsF(to_c_type(fmt), in, width, out); }\n"
+		"CQ_FORMAT_CALL bool encode_logical_pixels_d(Format const fmt, double const * in, uint32_t const width, CqFormat_EncodeOutput * out) { return CqFormat_EncodeLogicalPixelsD(to_c_type(fmt), in, width, out); }\n"
+		"}\n"
+		"#endif\n"
+		"\n";
+	VFile_Write(file, wrappers, strlen(wrappers));
+}
+
 void GenEncode(VFile_Handle file) {
 	IncludeEncodeHelpers(file);
 
@@ -404,6 +419,7 @@ void GenEncode(VFile_Handle file) {
 	GenEncodeLogicalPixelsF(file);
 	GenCanEncodeLogicalPixelsD(file);
 	GenEncodeLogicalPixelsD(file);
+	GenCppEncodeWrappers(file);
 
 }
 

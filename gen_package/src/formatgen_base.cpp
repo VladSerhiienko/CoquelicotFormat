@@ -61,6 +61,18 @@ void GenEnumClasses(VFile_Handle file) {
         "};\n\n";
     VFile_Write(file, physEnum, strlen(physEnum));
 
+    char const converters[] =
+        "// The coquelicot::fmt enums mirror the C enums entry-for-entry (generated from the same\n"
+        "// table), so conversion is a value-preserving cast; parity is static_assert'd next to\n"
+        "// CqFormat_Count.\n"
+        "constexpr CqFormat to_c_type(Format const fmt) { return static_cast<CqFormat>(fmt); }\n"
+        "constexpr Format from_c_type(CqFormat const fmt) { return static_cast<Format>(fmt); }\n"
+        "constexpr CqFormat_LogicalChannel to_c_type(LogicalChannel const channel) { return static_cast<CqFormat_LogicalChannel>(channel); }\n"
+        "constexpr LogicalChannel from_c_type(CqFormat_LogicalChannel const channel) { return static_cast<LogicalChannel>(channel); }\n"
+        "constexpr CqFormat_PhysicalChannel to_c_type(PhysicalChannel const channel) { return static_cast<CqFormat_PhysicalChannel>(channel); }\n"
+        "constexpr PhysicalChannel from_c_type(CqFormat_PhysicalChannel const channel) { return static_cast<PhysicalChannel>(channel); }\n\n";
+    VFile_Write(file, converters, strlen(converters));
+
     VFile_Write(file, nsend, strlen(nsend));
 	VFile_Write(file, cppend, strlen(cppend));
 }
@@ -138,13 +150,26 @@ void GenStructs(VFile_Handle file) {
 
 void GenCount(VFile_Handle file) {
 	char buffer[2048];
+	char const *lastName = "UNDEFINED";
 	// format count
 #define  CqFormat_START_MACRO uint32_t count = 0;
-#define  CqFormat_MOD_MACRO(x, y) count++;
+#define  CqFormat_MOD_MACRO(x, y) count++; lastName = #x;
 #define  CqFormat_END_MACRO
 #include "formatgen.h"
 	char const formatCountF[] = "#define CqFormat_Count %uU \n\n";
 
 	sprintf(buffer, formatCountF, count);
+	VFile_Write(file, buffer, strlen(buffer));
+
+	// The C++ mirrors are generated in lockstep with the C enums; keep the parity checked so a
+	// drift in either emission path fails the build of any C++ consumer.
+	char const parityF[] =
+		"#ifdef __cplusplus\n"
+		"static_assert(static_cast<unsigned int>(coquelicot::fmt::Format::%s) + 1U == CqFormat_Count, \"Format / CqFormat count parity\");\n"
+		"static_assert(static_cast<unsigned int>(coquelicot::fmt::Format::%s) == static_cast<unsigned int>(CqFormat_%s), \"Format / CqFormat value parity\");\n"
+		"static_assert(static_cast<int>(coquelicot::fmt::LogicalChannel::Alpha) == CqFormat_LC_Alpha, \"LogicalChannel parity\");\n"
+		"static_assert(static_cast<int>(coquelicot::fmt::PhysicalChannel::CONST_1) == CqFormat_PC_CONST_1, \"PhysicalChannel parity\");\n"
+		"#endif\n\n";
+	sprintf(buffer, parityF, lastName, lastName, lastName);
 	VFile_Write(file, buffer, strlen(buffer));
 }
