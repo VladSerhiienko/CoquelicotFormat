@@ -3441,7 +3441,7 @@ CQ_FORMAT_CALL bool is_float(Format const fmt) {
 }
 
 namespace coquelicot::fmt {
-CQ_FORMAT_CALL bool is_normalised(Format const fmt) {
+CQ_FORMAT_CALL bool is_normalized(Format const fmt) {
 	switch(fmt) {
 		case Format::R1_UNORM: return true;
 		case Format::R2_UNORM: return true;
@@ -3871,7 +3871,7 @@ CQ_FORMAT_CALL bool is_homogenous(Format const fmt) {
 }
 
 namespace coquelicot::fmt {
-CQ_FORMAT_CALL uint32_t get_width_of_block(Format const fmt) {
+CQ_FORMAT_CALL uint32_t block_width(Format const fmt) {
 	switch(fmt) {
 		case Format::UNDEFINED: return 0;
 		case Format::R1_UNORM: return 8;
@@ -3946,7 +3946,7 @@ CQ_FORMAT_CALL uint32_t get_width_of_block(Format const fmt) {
 }
 
 namespace coquelicot::fmt {
-CQ_FORMAT_CALL uint32_t get_height_of_block(Format const fmt) {
+CQ_FORMAT_CALL uint32_t block_height(Format const fmt) {
 	switch(fmt) {
 		case Format::UNDEFINED: return 0;
 		case Format::DXBC1_RGB_UNORM: return 4;
@@ -4017,7 +4017,7 @@ CQ_FORMAT_CALL uint32_t get_height_of_block(Format const fmt) {
 }
 
 namespace coquelicot::fmt {
-CQ_FORMAT_CALL uint32_t get_depth_of_block(Format const fmt) {
+CQ_FORMAT_CALL uint32_t block_depth(Format const fmt) {
 	switch(fmt) {
 		case Format::UNDEFINED: return 0;
 		default: return 1;
@@ -4026,7 +4026,7 @@ CQ_FORMAT_CALL uint32_t get_depth_of_block(Format const fmt) {
 }
 
 namespace coquelicot::fmt {
-CQ_FORMAT_CALL uint32_t get_bit_size_of_block(Format const fmt) {
+CQ_FORMAT_CALL uint32_t block_bit_size(Format const fmt) {
 	switch(fmt) {
 		case Format::UNDEFINED: return 0;
 		case Format::R1_UNORM: return 8;
@@ -4191,7 +4191,7 @@ CQ_FORMAT_CALL uint32_t get_bit_size_of_block(Format const fmt) {
 }
 
 namespace coquelicot::fmt {
-CQ_FORMAT_CALL uint32_t get_channel_count(Format const fmt) {
+CQ_FORMAT_CALL uint32_t channel_count(Format const fmt) {
 	switch(fmt) {
 		case Format::UNDEFINED: return 0;
 		case Format::R1_UNORM: return 1;
@@ -4295,7 +4295,7 @@ CQ_FORMAT_CALL uint32_t get_channel_count(Format const fmt) {
 }
 
 namespace coquelicot::fmt {
-CQ_FORMAT_CALL uint32_t get_channel_bit_width_at_physical(Format const fmt, PhysicalChannel const channel) {
+CQ_FORMAT_CALL uint32_t channel_bit_width_at_physical(Format const fmt, PhysicalChannel const channel) {
 	if(is_homogenous(fmt) || channel == PhysicalChannel::_0) {
 		switch(fmt) {
 			case Format::UNDEFINED: return 0;
@@ -4830,7 +4830,7 @@ CQ_FORMAT_CALL uint32_t get_channel_bit_width_at_physical(Format const fmt, Phys
 }
 
 namespace coquelicot::fmt {
-CQ_FORMAT_CALL double get_min_at_physical(Format const fmt, PhysicalChannel const channel) {
+CQ_FORMAT_CALL double min_at_physical(Format const fmt, PhysicalChannel const channel) {
 	if(is_homogenous(fmt) || channel == PhysicalChannel::_0) {
 		switch(fmt) {
 			case Format::R8_SNORM: return -1.000000;
@@ -5016,7 +5016,7 @@ CQ_FORMAT_CALL double get_min_at_physical(Format const fmt, PhysicalChannel cons
 }
 
 namespace coquelicot::fmt {
-CQ_FORMAT_CALL double get_max_at_physical(Format const fmt, PhysicalChannel const channel) {
+CQ_FORMAT_CALL double max_at_physical(Format const fmt, PhysicalChannel const channel) {
 	if(is_homogenous(fmt) || channel == PhysicalChannel::_0) {
 		switch(fmt) {
 			case Format::UNDEFINED: return 0.000000;
@@ -5382,16 +5382,16 @@ CQ_FORMAT_CALL double get_max_at_physical(Format const fmt, PhysicalChannel cons
 }
 
 namespace coquelicot::fmt {
-CQ_FORMAT_CALL uint64_t get_code(Format const fmt) { return CqFormat_Code(to_c_type(fmt)); }
-CQ_FORMAT_CALL char const * get_name(Format const fmt) { return CqFormat_Name(to_c_type(fmt)); }
+CQ_FORMAT_CALL uint64_t code(Format const fmt) { return CqFormat_Code(to_c_type(fmt)); }
+CQ_FORMAT_CALL char const * name(Format const fmt) { return CqFormat_Name(to_c_type(fmt)); }
 CQ_FORMAT_NODISCARD static inline Format from_name(char const* name) { return from_c_type(CqFormat_FromName(name)); }
-CQ_FORMAT_CALL uint32_t get_pixel_count_of_block(Format const fmt) { return CqFormat_PixelCountOfBlock(to_c_type(fmt)); }
-CQ_FORMAT_CALL uint32_t get_byte_size_of_block(Format const fmt) { return CqFormat_ByteSizeOfBlock(to_c_type(fmt)); }
+CQ_FORMAT_CALL uint32_t block_pixel_count(Format const fmt) { return CqFormat_PixelCountOfBlock(to_c_type(fmt)); }
+CQ_FORMAT_CALL uint32_t block_byte_size(Format const fmt) { return CqFormat_ByteSizeOfBlock(to_c_type(fmt)); }
 CQ_FORMAT_CALL PhysicalChannel logical_channel_to_physical(Format const fmt, LogicalChannel const channel) { return static_cast<PhysicalChannel>(CqFormat_LogicalChannelToPhysical(to_c_type(fmt), to_c_type(channel))); }
 CQ_FORMAT_CALL LogicalChannel physical_channel_to_logical(Format const fmt, PhysicalChannel const channel) { return from_c_type(CqFormat_PhysicalChannelToLogical(to_c_type(fmt), static_cast<int8_t>(channel))); }
-CQ_FORMAT_CALL uint32_t get_channel_bit_width(Format const fmt, LogicalChannel const channel) { return CqFormat_ChannelBitWidth(to_c_type(fmt), to_c_type(channel)); }
-CQ_FORMAT_CALL double get_min(Format const fmt, LogicalChannel const channel) { return CqFormat_Min(to_c_type(fmt), to_c_type(channel)); }
-CQ_FORMAT_CALL double get_max(Format const fmt, LogicalChannel const channel) { return CqFormat_Max(to_c_type(fmt), to_c_type(channel)); }
+CQ_FORMAT_CALL uint32_t channel_bit_width(Format const fmt, LogicalChannel const channel) { return CqFormat_ChannelBitWidth(to_c_type(fmt), to_c_type(channel)); }
+CQ_FORMAT_CALL double min(Format const fmt, LogicalChannel const channel) { return CqFormat_Min(to_c_type(fmt), to_c_type(channel)); }
+CQ_FORMAT_CALL double max(Format const fmt, LogicalChannel const channel) { return CqFormat_Max(to_c_type(fmt), to_c_type(channel)); }
 }
 
 #endif

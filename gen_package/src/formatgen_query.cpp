@@ -1266,7 +1266,7 @@ void GenU32Func2(VFile_Handle file,
     char buffer[2048];
     char const isPrefixF[] =
         "namespace coquelicot::fmt {\n"
-        "CQ_FORMAT_CALL uint32_t get_%s(Format const fmt) {\n\tswitch(fmt) {\n";
+        "CQ_FORMAT_CALL uint32_t %s(Format const fmt) {\n\tswitch(fmt) {\n";
     char const switchPostfixF[] = "\t\tdefault: return %d;\n\t}\n}\n}\n\n";
 
     char snakeName[512];
@@ -1370,7 +1370,7 @@ void GenU32PerChanFunc2(VFile_Handle file,
 
     char const *const isPrefixF[] = {
         "namespace coquelicot::fmt {\n"
-        "CQ_FORMAT_CALL uint32_t get_%s_at_physical(Format const fmt, PhysicalChannel const channel) {\n"
+        "CQ_FORMAT_CALL uint32_t %s_at_physical(Format const fmt, PhysicalChannel const channel) {\n"
         "\tif(is_homogenous(fmt) || channel == PhysicalChannel::_0) {\n\t\tswitch(fmt) {\n",
         "\telse if(channel == PhysicalChannel::_%d) {\n\t\tswitch(fmt) { \n"};
 
@@ -1593,7 +1593,7 @@ void GenDoublePerChanFunc2(VFile_Handle file,
     char buffer[2048];
     char const *const isPrefixF[] = {
 				"namespace coquelicot::fmt {\n"
-				"CQ_FORMAT_CALL double get_%s_at_physical(Format const fmt, PhysicalChannel const channel) "
+				"CQ_FORMAT_CALL double %s_at_physical(Format const fmt, PhysicalChannel const channel) "
         "{\n"
         "\tif(is_homogenous(fmt) || channel == PhysicalChannel::_0) {\n\t\tswitch(fmt) {\n",
         "\telse if(channel == PhysicalChannel::_%d) {\n\t\tswitch(fmt) { \n"};
@@ -1665,16 +1665,16 @@ void IncludeQueryHelpers(VFile_Handle file) {
 void GenCppQueryWrappers(VFile_Handle file) {
 	char const wrappers[] =
 		"namespace coquelicot::fmt {\n"
-		"CQ_FORMAT_CALL uint64_t get_code(Format const fmt) { return CqFormat_Code(to_c_type(fmt)); }\n"
-		"CQ_FORMAT_CALL char const * get_name(Format const fmt) { return CqFormat_Name(to_c_type(fmt)); }\n"
+		"CQ_FORMAT_CALL uint64_t code(Format const fmt) { return CqFormat_Code(to_c_type(fmt)); }\n"
+		"CQ_FORMAT_CALL char const * name(Format const fmt) { return CqFormat_Name(to_c_type(fmt)); }\n"
 		"CQ_FORMAT_NODISCARD static inline Format from_name(char const* name) { return from_c_type(CqFormat_FromName(name)); }\n"
-		"CQ_FORMAT_CALL uint32_t get_pixel_count_of_block(Format const fmt) { return CqFormat_PixelCountOfBlock(to_c_type(fmt)); }\n"
-		"CQ_FORMAT_CALL uint32_t get_byte_size_of_block(Format const fmt) { return CqFormat_ByteSizeOfBlock(to_c_type(fmt)); }\n"
+		"CQ_FORMAT_CALL uint32_t block_pixel_count(Format const fmt) { return CqFormat_PixelCountOfBlock(to_c_type(fmt)); }\n"
+		"CQ_FORMAT_CALL uint32_t block_byte_size(Format const fmt) { return CqFormat_ByteSizeOfBlock(to_c_type(fmt)); }\n"
 		"CQ_FORMAT_CALL PhysicalChannel logical_channel_to_physical(Format const fmt, LogicalChannel const channel) { return static_cast<PhysicalChannel>(CqFormat_LogicalChannelToPhysical(to_c_type(fmt), to_c_type(channel))); }\n"
 		"CQ_FORMAT_CALL LogicalChannel physical_channel_to_logical(Format const fmt, PhysicalChannel const channel) { return from_c_type(CqFormat_PhysicalChannelToLogical(to_c_type(fmt), static_cast<int8_t>(channel))); }\n"
-		"CQ_FORMAT_CALL uint32_t get_channel_bit_width(Format const fmt, LogicalChannel const channel) { return CqFormat_ChannelBitWidth(to_c_type(fmt), to_c_type(channel)); }\n"
-		"CQ_FORMAT_CALL double get_min(Format const fmt, LogicalChannel const channel) { return CqFormat_Min(to_c_type(fmt), to_c_type(channel)); }\n"
-		"CQ_FORMAT_CALL double get_max(Format const fmt, LogicalChannel const channel) { return CqFormat_Max(to_c_type(fmt), to_c_type(channel)); }\n"
+		"CQ_FORMAT_CALL uint32_t channel_bit_width(Format const fmt, LogicalChannel const channel) { return CqFormat_ChannelBitWidth(to_c_type(fmt), to_c_type(channel)); }\n"
+		"CQ_FORMAT_CALL double min(Format const fmt, LogicalChannel const channel) { return CqFormat_Min(to_c_type(fmt), to_c_type(channel)); }\n"
+		"CQ_FORMAT_CALL double max(Format const fmt, LogicalChannel const channel) { return CqFormat_Max(to_c_type(fmt), to_c_type(channel)); }\n"
 		"}\n"
 		"\n";
 	VFile_Write(file, wrappers, strlen(wrappers));
@@ -1721,16 +1721,18 @@ void GenQuerys(VFile_Handle file) {
 	GEN_BOOL_FUNC2(file, false, IsDepthAndStencil);
 	GEN_BOOL_FUNC2(file, false, IsCLUT);
 	GEN_BOOL_FUNC2(file, false, IsFloat);
-	GEN_BOOL_FUNC2(file, false, IsNormalised);
+	// The C++ mirrors diverge from the C names where the convention differs: AmE spelling
+	// (is_normalized) and block-first attribute order (block_width, not width_of_block).
+	GenBoolFunc2(file, "IsNormalized", false, &IsNormalised);
 	GEN_BOOL_FUNC2(file, false, IsSigned);
 	GEN_BOOL_FUNC2(file, false, IsSRGB);
 	GEN_BOOL_FUNC2(file, false, IsCompressed);
 	GEN_BOOL_FUNC2(file, true, IsHomogenous);
 
-	GEN_U32_FUNC2(file, 1, WidthOfBlock);
-	GEN_U32_FUNC2(file, 1, HeightOfBlock);
-	GEN_U32_FUNC2(file, 1, DepthOfBlock);
-	GEN_U32_FUNC2(file, 32, BitSizeOfBlock);
+	GenU32Func2(file, "BlockWidth", 1, &WidthOfBlock);
+	GenU32Func2(file, "BlockHeight", 1, &HeightOfBlock);
+	GenU32Func2(file, "BlockDepth", 1, &DepthOfBlock);
+	GenU32Func2(file, "BlockBitSize", 32, &BitSizeOfBlock);
 	GEN_U32_FUNC2(file, 4, ChannelCount);
 
 	GEN_U32PERCHAN_FUNC2(file, 8, ChannelBitWidth);

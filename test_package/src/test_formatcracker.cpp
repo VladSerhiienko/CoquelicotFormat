@@ -216,20 +216,20 @@ TEST_CASE("Cpp thin wrappers mirror the C API", "[Image]") {
 		fmtns::Format const fmt = fmtns::from_c_type(cfmt);
 		CHECK(fmtns::to_c_type(fmt) == cfmt);
 
-		CHECK(fmtns::get_code(fmt) == CqFormat_Code(cfmt));
-		CHECK(strcmp(fmtns::get_name(fmt), CqFormat_Name(cfmt)) == 0);
+		CHECK(fmtns::code(fmt) == CqFormat_Code(cfmt));
+		CHECK(strcmp(fmtns::name(fmt), CqFormat_Name(cfmt)) == 0);
 		CHECK(fmtns::from_name(CqFormat_Name(cfmt)) == fmt);
-		CHECK(fmtns::get_pixel_count_of_block(fmt) == CqFormat_PixelCountOfBlock(cfmt));
-		CHECK(fmtns::get_byte_size_of_block(fmt) == CqFormat_ByteSizeOfBlock(cfmt));
-		CHECK(fmtns::get_byte_size_of_block(fmt) == CqFormat_BitSizeOfBlock(cfmt) / 8);
+		CHECK(fmtns::block_pixel_count(fmt) == CqFormat_PixelCountOfBlock(cfmt));
+		CHECK(fmtns::block_byte_size(fmt) == CqFormat_ByteSizeOfBlock(cfmt));
+		CHECK(fmtns::block_byte_size(fmt) == CqFormat_BitSizeOfBlock(cfmt) / 8);
 
 		for (int c = 0; c < 4; ++c) {
 			CqFormat_LogicalChannel const lc = (CqFormat_LogicalChannel) c;
 			fmtns::LogicalChannel const lcpp = fmtns::from_c_type(lc);
 			CHECK((int8_t) fmtns::logical_channel_to_physical(fmt, lcpp) == CqFormat_LogicalChannelToPhysical(cfmt, lc));
-			CHECK(fmtns::get_channel_bit_width(fmt, lcpp) == CqFormat_ChannelBitWidth(cfmt, lc));
-			CHECK(fmtns::get_min(fmt, lcpp) == CqFormat_Min(cfmt, lc));
-			CHECK(fmtns::get_max(fmt, lcpp) == CqFormat_Max(cfmt, lc));
+			CHECK(fmtns::channel_bit_width(fmt, lcpp) == CqFormat_ChannelBitWidth(cfmt, lc));
+			CHECK(fmtns::min(fmt, lcpp) == CqFormat_Min(cfmt, lc));
+			CHECK(fmtns::max(fmt, lcpp) == CqFormat_Max(cfmt, lc));
 
 			fmtns::PhysicalChannel const pcpp = (fmtns::PhysicalChannel) c;
 			CHECK((int) fmtns::physical_channel_to_logical(fmt, pcpp) ==
