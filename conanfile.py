@@ -4,7 +4,7 @@ import os
 
 class CoquelicotFormat(ConanFile):
     name = "coquelicot_format"
-    version = "1.0"
+    version = "1.1"
     package_type = "header-library"
     revision_mode = "hash"
 
