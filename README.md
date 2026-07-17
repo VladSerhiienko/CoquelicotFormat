@@ -78,7 +78,7 @@ Pixels are `4 * PixelCountOfBlock` floats/doubles per block, fully decoded and r
 
 ## Graphics-API converters
 
-`CqFormat_ToVkFormat` / `to_vk_format`, `CqFormat_FromVkFormat` / `from_vk_format`, and the same pairs for DXGI (`ToDXGI_FORMAT` / `to_dxgi_format`, plus `DXGI_FORMATToTypeless` / `dxgi_format_to_typeless`) and Metal (`ToMTLPixelFormat` / `to_mtl_pixel_format`, `MTLPixelFormatOnMac`/`OnIOs` / `is_mtl_pixel_format_on_mac`/`_on_ios`). The API enum values are mirrored into standalone `CqFormat_Vk*`/`CQ_DXGI_*`/`CqFormat_MTL*` constants, so no graphics headers are required.
+`CqFormat_ToVkFormat` / `to_vk_format`, `CqFormat_FromVkFormat` / `from_vk_format`, and the same pairs for DXGI (`ToDXGI_FORMAT` / `to_dxgi_format`, plus `DXGI_FORMATToTypeless` / `dxgi_format_to_typeless`) and Metal (`ToMTLPixelFormat` / `to_mtl_pixel_format`, `MTLPixelFormat_macOS`/`_iOS` / `is_mtl_pixel_format_on_macos`/`_on_ios`). The API enum values are mirrored into standalone `CqFormat_Vk*`/`CQ_DXGI_*`/`CqFormat_MTL*` constants, so no graphics headers are required.
 
 ## Pack namespace details
 

@@ -1561,7 +1561,7 @@ CQ_FORMAT_CALL CqFormat CqFormat_FromMTLPixelFormat(CqFormat_MTLPixelFormat fmt)
 
 )=====";
 	char const* otherEnumsMtl3 = R"=====(
-CQ_FORMAT_CALL bool CqFormat_MTLPixelFormatOnMac(CqFormat_MTLPixelFormat fmt) {
+CQ_FORMAT_CALL bool CqFormat_MTLPixelFormat_macOS(CqFormat_MTLPixelFormat fmt) {
 	switch(fmt) {
 	case CQ_MTLPixelFormatA8Unorm:
 	case CQ_MTLPixelFormatR8Unorm:
@@ -1695,7 +1695,7 @@ CQ_FORMAT_CALL bool CqFormat_MTLPixelFormatOnMac(CqFormat_MTLPixelFormat fmt) {
 
 	)=====";
 	char const* otherEnumsMtl4 = R"=====(
-CQ_FORMAT_CALL bool CqFormat_MTLPixelFormatOnIOs(CqFormat_MTLPixelFormat fmt) {
+CQ_FORMAT_CALL bool CqFormat_MTLPixelFormat_iOS(CqFormat_MTLPixelFormat fmt) {
 	switch(fmt) {
 	case CQ_MTLPixelFormatA8Unorm:
 	case CQ_MTLPixelFormatR8Unorm:
@@ -1854,8 +1854,8 @@ CQ_FORMAT_CALL bool CqFormat_MTLPixelFormatOnIOs(CqFormat_MTLPixelFormat fmt) {
 		"CQ_FORMAT_NODISCARD static inline CqFormat_DXGI_FORMAT dxgi_format_to_typeless(CqFormat_DXGI_FORMAT const fmt) { return CqFormat_DXGI_FORMATToTypeless(fmt); }\n"
 		"CQ_FORMAT_CALL CqFormat_MTLPixelFormat to_mtl_pixel_format(Format const fmt) { return CqFormat_ToMTLPixelFormat(to_c_type(fmt)); }\n"
 		"CQ_FORMAT_CALL Format from_mtl_pixel_format(CqFormat_MTLPixelFormat const fmt) { return from_c_type(CqFormat_FromMTLPixelFormat(fmt)); }\n"
-		"CQ_FORMAT_CALL bool is_mtl_pixel_format_on_mac(CqFormat_MTLPixelFormat const fmt) { return CqFormat_MTLPixelFormatOnMac(fmt); }\n"
-		"CQ_FORMAT_CALL bool is_mtl_pixel_format_on_ios(CqFormat_MTLPixelFormat const fmt) { return CqFormat_MTLPixelFormatOnIOs(fmt); }\n"
+		"CQ_FORMAT_CALL bool is_mtl_pixel_format_on_macos(CqFormat_MTLPixelFormat const fmt) { return CqFormat_MTLPixelFormat_macOS(fmt); }\n"
+		"CQ_FORMAT_CALL bool is_mtl_pixel_format_on_ios(CqFormat_MTLPixelFormat const fmt) { return CqFormat_MTLPixelFormat_iOS(fmt); }\n"
 		"}\n"
 		"#endif\n"
 		"\n";

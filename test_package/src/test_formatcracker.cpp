@@ -250,9 +250,9 @@ TEST_CASE("Cpp thin wrappers mirror the C API", "[Image]") {
 	CHECK(fmtns::lookup_srgb(128) == CqFormat_LookupSRGB(128));
 	CHECK(fmtns::dxgi_format_to_typeless(CQ_DXGI_FORMAT_R8G8B8A8_UNORM) ==
 	      CqFormat_DXGI_FORMATToTypeless(CQ_DXGI_FORMAT_R8G8B8A8_UNORM));
-	CHECK(fmtns::is_mtl_pixel_format_on_mac(fmtns::to_mtl_pixel_format(fmtns::Format::R8G8B8A8_UNORM)) ==
-	      CqFormat_MTLPixelFormatOnMac(CqFormat_ToMTLPixelFormat(CqFormat_R8G8B8A8_UNORM)));
+	CHECK(fmtns::is_mtl_pixel_format_on_macos(fmtns::to_mtl_pixel_format(fmtns::Format::R8G8B8A8_UNORM)) ==
+	      CqFormat_MTLPixelFormat_macOS(CqFormat_ToMTLPixelFormat(CqFormat_R8G8B8A8_UNORM)));
 	CHECK(fmtns::is_mtl_pixel_format_on_ios(fmtns::to_mtl_pixel_format(fmtns::Format::R8G8B8A8_UNORM)) ==
-	      CqFormat_MTLPixelFormatOnIOs(CqFormat_ToMTLPixelFormat(CqFormat_R8G8B8A8_UNORM)));
+	      CqFormat_MTLPixelFormat_iOS(CqFormat_ToMTLPixelFormat(CqFormat_R8G8B8A8_UNORM)));
 
 }
