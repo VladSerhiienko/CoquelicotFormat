@@ -687,7 +687,10 @@ static uint32_t BitSizeOfBlock(char const *name, uint64_t v) {
 	}
 
 	if (IsInETC(name, v)) {
-		return 64;
+		// ETC2 RGBA8 adds a separate 64-bit EAC alpha block; EAC RG11
+		// stores two 64-bit channels. RGB/punch-through and R11 use one.
+		uint64_t const alpha = (v >> CqFormat_ETC_ALPHA_SHIFT) & Mask(CqFormat_ETC_ALPHA_REQUIRED_BITS);
+		return (alpha == CqFormat_ETC_ALPHA_BLOCK || ChannelCount(name, v) == 2) ? 128 : 64;
 	}
 
 	if (IsInASTC(name, v)) {

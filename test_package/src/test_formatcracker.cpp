@@ -11,6 +11,17 @@
 
 using Catch::Approx;
 
+TEST_CASE("ETC2 and EAC block footprints", "[Image]") {
+    for (const CqFormat format : {CqFormat_ETC2_R8G8B8A8_UNORM, CqFormat_ETC2_R8G8B8A8_SRGB,
+                                  CqFormat_ETC2_EAC_R11G11_UNORM, CqFormat_ETC2_EAC_R11G11_SNORM}) {
+        CHECK(CqFormat_BitSizeOfBlock(format) == 128);
+        CHECK(coquelicot::fmt::block_byte_size(static_cast<coquelicot::fmt::Format>(format)) == 16);
+    }
+    CHECK(CqFormat_BitSizeOfBlock(CqFormat_ETC2_R8G8B8_UNORM) == 64);
+    CHECK(CqFormat_BitSizeOfBlock(CqFormat_ETC2_R8G8B8A1_UNORM) == 64);
+    CHECK(CqFormat_BitSizeOfBlock(CqFormat_ETC2_EAC_R11_UNORM) == 64);
+}
+
 TEST_CASE("Format Cracker IsDepthOnly (C/Cpp)", "[Image]") {
     for (uint32_t i = 0; i < CqFormat_Count; ++i) {
         coquelicot::fmt::Format fmt = (coquelicot::fmt::Format)i;
