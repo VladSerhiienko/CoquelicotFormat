@@ -11,6 +11,22 @@
 
 using Catch::Approx;
 
+TEST_CASE("Packed BGRA4 graphics mappings and component order", "[Image]") {
+    CHECK(CqFormat_ToVkFormat(CqFormat_B4G4R4A4_UNORM) == CQ_VK_FORMAT_A4R4G4B4_UNORM_PACK16);
+    CHECK(CqFormat_FromVkFormat(CQ_VK_FORMAT_A4R4G4B4_UNORM_PACK16) == CqFormat_B4G4R4A4_UNORM);
+    CHECK(CqFormat_ToDXGI_FORMAT(CqFormat_B4G4R4A4_UNORM) == CQ_DXGI_FORMAT_B4G4R4A4_UNORM);
+    // Vulkan packed spelling is MSB first; the Cq/DXGI spelling is LSB first.
+    uint16_t const packed = 0x4321;
+    CqFormat_DecodeInput input{};
+    input.pixel = &packed;
+    float rgba[4]{};
+    REQUIRE(CqFormat_DecodeLogicalPixelsF(CqFormat_B4G4R4A4_UNORM, &input, 1, rgba));
+    CHECK(rgba[0] == Approx(3.f / 15));
+    CHECK(rgba[1] == Approx(2.f / 15));
+    CHECK(rgba[2] == Approx(1.f / 15));
+    CHECK(rgba[3] == Approx(4.f / 15));
+}
+
 TEST_CASE("ETC2 and EAC block footprints", "[Image]") {
     for (const CqFormat format : {CqFormat_ETC2_R8G8B8A8_UNORM, CqFormat_ETC2_R8G8B8A8_SRGB,
                                   CqFormat_ETC2_EAC_R11G11_UNORM, CqFormat_ETC2_EAC_R11G11_SNORM}) {

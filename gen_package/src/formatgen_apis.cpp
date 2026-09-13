@@ -11,6 +11,7 @@ void GenAPIsEnums(VFile_Handle file) {
 #define CQ_FORMAT_VKFORMAT
 typedef enum CqFormat_VkFormat {
 	CQ_VK_FORMAT_UNDEFINED = 0,
+	CQ_VK_FORMAT_A4R4G4B4_UNORM_PACK16 = 1000340000,
 	CQ_VK_FORMAT_R4G4_UNORM_PACK8 = 1,
 	CQ_VK_FORMAT_R4G4B4A4_UNORM_PACK16 = 2,
 	CQ_VK_FORMAT_B4G4R4A4_UNORM_PACK16 = 3,
@@ -246,6 +247,7 @@ inline CqFormat CqFormat_FromVkFormat(CqFormat_VkFormat fmt) {
 	switch (fmt) {
 
 	case CQ_VK_FORMAT_UNDEFINED: return CqFormat_UNDEFINED;
+	case CQ_VK_FORMAT_A4R4G4B4_UNORM_PACK16: return CqFormat_B4G4R4A4_UNORM;
 	case CQ_VK_FORMAT_R4G4_UNORM_PACK8: return CqFormat_G4R4_UNORM;
 	case CQ_VK_FORMAT_R4G4B4A4_UNORM_PACK16: return CqFormat_A4B4G4R4_UNORM;
 	case CQ_VK_FORMAT_B4G4R4A4_UNORM_PACK16: return CqFormat_A4R4G4B4_UNORM;
@@ -484,6 +486,7 @@ inline CqFormat_VkFormat CqFormat_ToVkFormat(CqFormat fmt) {
 	switch (fmt) {
 
 	case CqFormat_UNDEFINED: return CQ_VK_FORMAT_UNDEFINED;
+	case CqFormat_B4G4R4A4_UNORM: return CQ_VK_FORMAT_A4R4G4B4_UNORM_PACK16;
 	case CqFormat_G4R4_UNORM: return CQ_VK_FORMAT_R4G4_UNORM_PACK8;
 	case CqFormat_A4B4G4R4_UNORM: return CQ_VK_FORMAT_R4G4B4A4_UNORM_PACK16;
 	case CqFormat_A4R4G4B4_UNORM: return CQ_VK_FORMAT_B4G4R4A4_UNORM_PACK16;
